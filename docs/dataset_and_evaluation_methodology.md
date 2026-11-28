@@ -1,8 +1,6 @@
 # Dataset Preparation and Evaluation Methodology
 
 **Project:** Confidence-Aware Stress Support Agent for University Students (Team AI Empire, DCIT 313)
-**Issue:** #6 | **Author:** Ibrahim Hidayat (Data and Evaluation Lead) | **Deadline:** 28 November 2026
-**Status:** Draft for Milestone 2 report
 
 > This is a wellness prototype, not a medical tool. Nothing in this document describes a diagnosis.
 
@@ -16,22 +14,28 @@
 |---|---|
 | Dataset | WESAD (Wearable Stress and Affect Detection) |
 | Reference | Schmidt, P., Reiss, A., Duerichen, R., Marberger, C., and Van Laerhoven, K. (2018). *Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection.* ICMI 2018. |
-| Obtained from | The dataset's own public file share (sciebo), linked in the Milestone 1 pitch |
-| Date downloaded | 18 July 2026 |
+| Obtained from | The dataset's own public file share: https://uni-siegen.sciebo.de/s/HGdUkoNlW1Ub0Gx (also listed on the UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/465/wesad) |
+| Date downloaded | November 2026 (also recorded in `docs/datasheet.md`) |
 | Licence | The page names no formal licence. It allows use for specific non-commercial purposes if credit is given to the owners. |
 | Our use | Non-commercial university coursework. The dataset is cited in every report and README. |
 
 ### 1.2 Acquisition steps
 
 1. Download the WESAD archive from the dataset page above.
-2. Extract it so that each participant has a folder `S2` to `S17`, each containing a `S<N>.pkl` file.
-3. Place the extracted folders in `data/raw/WESAD/` inside the repository.
-4. Do **not** commit raw data to GitHub (size and terms of use). The repository's `.gitignore` ignores everything in `data/` except `data/README.md`, and also ignores all `*.pkl` files. The `data/README.md` tells teammates where to download the dataset.
-5. Run the preprocessing script (`scripts/`) to produce `data/processed/features.csv`. This file is also ignored by Git, so each teammate regenerates it locally from the raw data.
+2. Unzip it so the layout is as described in `data/README.md`:
+   ```
+   data/WESAD/S2/S2.pkl
+   data/WESAD/S3/S3.pkl
+   ...
+   data/WESAD/S17/S17.pkl
+   ```
+3. Record the page URL and the download date in `docs/datasheet.md`.
+4. Do **not** commit raw data to GitHub (size and terms of use). The dataset is not uploaded; each member downloads it separately. The repository's `.gitignore` ignores everything in `data/` except `data/README.md`, and also ignores all `*.pkl` files.
+5. Run the preprocessing script (`scripts/`) to produce the processed feature file. Processed outputs are kept under `data/`, so Git ignores them too, and each teammate regenerates them locally from the raw data.
 
 ### 1.3 Participants used
 
-WESAD recorded 17 people. The dataset authors discarded **S1** and **S12** because of sensor malfunction. We therefore use **15 participants (S2 to S17, excluding S12)**, as stated in the Milestone 1 pitch. All 15 are downloaded.
+WESAD recorded 17 people. The dataset authors discarded **S1** and **S12** because of sensor malfunction. We therefore use **15 participants (S2 to S17, excluding S12)**, as stated in the Milestone 1 pitch. According to Schmidt et al., 3 of the 15 are female.
 
 ---
 
@@ -39,7 +43,7 @@ WESAD recorded 17 people. The dataset authors discarded **S1** and **S12** becau
 
 ### 2.1 Sensors
 
-Only the **wrist device (Empatica E4)** is used, because a student could realistically wear it every day. The chest device (RespiBAN) is not used.
+Only the **wrist device (Empatica E4)** is used, because a student could realistically wear it every day. The chest device (RespiBAN) is not used. Sampling rates are as stated in the WESAD readme (also given on the UCI dataset page).
 
 | Signal | Meaning | Sampling rate |
 |---|---|---|
@@ -47,8 +51,6 @@ Only the **wrist device (Empatica E4)** is used, because a student could realist
 | EDA | Electrodermal activity (skin conductance) | 4 Hz |
 | TEMP | Skin temperature | 4 Hz |
 | ACC | 3-axis acceleration (movement) | 32 Hz |
-
-> **Pending verification:** the sampling rates above are the published Empatica E4 specifications and have not yet been checked against the downloaded WESAD files. They will be confirmed once the dataset is available (signal length divided by rate should match the recording duration implied by the 700 Hz labels). Section 3 window sizes depend on these values.
 
 ### 2.2 Labels
 
@@ -65,7 +67,11 @@ WESAD labels are stored at 700 Hz alongside the chest data. They are aligned to 
 
 This gives a binary task: **stress (label 2) versus not stress (labels 1, 3, 4)**.
 
-**Class balance note:** stress is the minority class, because baseline, amusement and meditation together last longer than the stress condition. The exact window counts per class and per subject will be computed and reported in a table once preprocessing runs. This imbalance is why accuracy is not used as a headline metric.
+**Class counts:** the number of valid windows per class and per participant will be computed from the data and reported in the table below. No claim about class balance is made until then.
+
+| Subject | Stress windows | Not-stress windows | Invalid windows dropped |
+|---|---|---|---|
+| (to be filled from the data) | | | |
 
 ---
 
@@ -90,7 +96,7 @@ This gives a binary task: **stress (label 2) versus not stress (labels 1, 3, 4)*
 
 ### 3.3 Feature extraction
 
-Features are computed **per window, using only that window's samples**. No cross-window or cross-person statistics are used at this stage. The feature set is fixed in advance from the stress-detection literature, not picked by looking at results.
+Features are computed **per window, using only that window's samples**. No cross-window or cross-person statistics are used at this stage. The feature set is fixed by the team before any experiment is run, so it is not tuned on results.
 
 | Sensor | Features |
 |---|---|
@@ -103,7 +109,7 @@ Features are computed **per window, using only that window's samples**. No cross
 
 - Features are standardised with a **scaler fitted on the training participants only**, then applied unchanged to the held-out participant.
 - **No per-person normalisation that uses the test person's own data** (for example, z-scoring each person by their own mean) is used, because it would use information from the held-out participant.
-- Because the feature set is fixed in advance, there is no data-driven feature selection. If the team later adds any (for example, removing correlated features), it must be done **inside each fold, on training participants only**.
+- Because the feature set is fixed in advance, there is no data-driven feature selection. If any is added later, it must be done **inside each fold, on training participants only**.
 
 ---
 
@@ -157,41 +163,45 @@ Further rules:
 - The split is **by person, never by window**. A random window split would put near-identical neighbouring windows from the same person in both train and test and would give falsely high scores.
 - The held-out person's labels and signals are **never** used for scaling, threshold choice, window choice or model tuning.
 - The test person is touched only once per fold, for final evaluation.
-- Random seeds are fixed (see section 8).
+- Random seeds are fixed (see section 7.3).
 
 ### 4.4 Choosing the confidence threshold (training people only)
 
-1. Within the 14 training people, run an inner leave-one-subject-out loop to get honest out-of-fold probabilities for every training window.
-2. Try candidate thresholds from 0.50 to 0.95 in steps of 0.05.
-3. For each, compute the wrong-confident rate and the hold-back rate on those out-of-fold predictions.
-4. Pick the **lowest threshold that keeps the expected cost lowest (using the cost table from the pitch) while holding back no more than a set cap** (proposed cap: 40% of windows).
-5. Use that threshold on the held-out person.
+1. Within the 14 training people, run an inner leave-one-subject-out loop to get out-of-fold probabilities for every training window.
+2. For each candidate threshold from 0.50 to 0.95 in steps of 0.05, compute the hold-back rate and the expected cost (using the cost table in 6.5) on those inner-loop predictions.
+3. Keep only the candidates whose hold-back rate is at or below the hold-back cap (proposed: 40% of windows).
+4. Choose the candidate with the **lowest expected cost**. If two candidates tie, choose the one with the lower hold-back rate.
+5. Apply that threshold to the held-out person. No information from the held-out person is used in steps 1 to 4.
 
-> **Team decision needed:** the 40% cap and the cost values are proposals and should be agreed with Jeffery (Agent/System Lead) before runs start.
+The cap and the cost values are fixed by the team before any experiment is run and are stated in the final report.
 
 ---
 
 ## 5. Baseline Models and Comparison
 
-The pitch states that **the only thing we change is holding back on or off**. So the proposed method uses the same model as baseline 3, with a hold-back rule added.
+The pitch states that **the only thing we change is holding back on or off**. So the proposed method uses the same model as baseline B3, with a hold-back rule added.
 
 | # | Model | How it decides | Holds back? | Purpose |
 |---|---|---|---|---|
 | B1 | Majority class | Always predicts "not stress" | No | Floor. Shows how a model that learns nothing performs on imbalanced data. |
 | B2 | One-sensor rule | Predicts stress if mean EDA is above a threshold learned on training people | No | Shows whether a simple single-sensor rule is enough. |
-| B3 | Logistic regression (always act) | Predicts the more probable class and always acts | No | Direct comparison point for the proposed method. |
+| B3 | Logistic regression (always act) | Predicts the more probable class and always acts | No | **Ablation:** identical to P with hold-back switched off. |
 | **P** | **Logistic regression + hold back (proposed)** | Same model as B3, but holds back when the top class probability is below tau | **Yes** | Tests the research question. |
+| R | Logistic regression + random hold-back (control) | Same model as B3, but holds back each window at random, at the same rate as P on that test fold | Yes (random) | Control: separates "the confidence score is informative" from "acting on fewer windows is safer". |
 
-**Comparison table to be filled with LOSO results** (mean and standard deviation over 15 folds). *Pending: results will be added after the dataset is available and the experiments are run. Per-class window counts (section 2.2) are also pending.*
+**How R works:** in each fold, P's hold-back rate on the held-out person is measured (this uses P's outputs only, not the labels, and is not used to choose anything). R then holds back each test window with that probability. The random draw is repeated 100 times with fixed seeds and the metrics are averaged.
 
-| Model | Stress F1 | Wrong-confident rate | Hold-back rate |
-|---|---|---|---|
-| B1 Majority class | | | 0 |
-| B2 One-sensor rule | | | 0 |
-| B3 Logistic regression, always act | | | 0 |
-| P Logistic regression + hold back | | | |
+**Comparison table to be filled with LOSO results** (mean and standard deviation over 15 folds). *Pending: results will be added after the dataset is available and the experiments are run.*
 
-**Expected pattern (hypothesis, not a result):** P should show a lower wrong-confident rate than B3, at the price of a higher hold-back rate.
+| Model | Stress F1 | Wrong-confident rate | Error rate among acted windows | Hold-back rate | Stress windows held back |
+|---|---|---|---|---|---|
+| B1 Majority class | | | | 0 | 0 |
+| B2 One-sensor rule | | | | 0 | 0 |
+| B3 Logistic regression, always act (ablation) | | | | 0 | 0 |
+| P Logistic regression + hold back | | | | | |
+| R Random hold-back control | | | | | |
+
+**Hypothesis (not a result):** P should show a lower wrong-confident rate than B3, at the price of a higher hold-back rate. P should also beat R at the same hold-back rate. If it does not, the confidence score is not adding information.
 
 ---
 
@@ -204,12 +214,12 @@ The pitch states that **the only thing we change is holding back on or off**. So
 F1 of the stress class = 2 x precision x recall / (precision + recall), where precision = TP / (TP + FP) and recall = TP / (TP + FN).
 
 - For always-act models (B1 to B3), computed on all *N* windows.
-- For P, computed on the windows where the agent **acted**. Held-back windows are reported separately through the hold-back rate. To make the comparison fair, we also report F1 for P when held-back windows are counted as missed (treated as "not stress"), so readers can see both views.
+- For P and R, computed on the windows where the agent **acted**. Held-back windows are reported separately through the hold-back rate. To make the comparison fair, we also report F1 for P when held-back windows are counted as missed (treated as "not stress"), so readers can see both views.
 
 ### 6.2 Confusion matrix
 
 - B1 to B3: 2x2 (true stress / not stress against predicted stress / not stress).
-- P: 2x3, with an extra **"held back"** column.
+- P and R: 2x3, with an extra **"held back"** column.
 - Matrices are summed over the 15 folds for one pooled matrix, and also reported per person.
 
 ### 6.3 Wrong-confident rate
@@ -222,13 +232,19 @@ wrong-confident rate = (number of acted windows that were wrong) / N
 
 We also report this split into confident false alarms (predicted stress, actually not stress) and confident misses (predicted not stress, actually stress). For always-act models, every window counts as acted, so this equals the error rate. This is the **primary metric** for the research question.
 
-### 6.4 Hold-back rate
+### 6.4 Error rate among acted windows, hold-back rate, and stress windows held back
 
 ```
-hold-back rate = (number of windows where the agent held back) / N
+error rate among acted windows = (acted windows that were wrong) / (acted windows)
+hold-back rate                 = (windows where the agent held back) / N
+coverage                       = 1 - hold-back rate
+stress windows held back       = number of windows with true label stress where the agent held back
+                                 (also reported as a fraction of all stress windows)
 ```
 
-Coverage = 1 minus hold-back rate. This is 0 for B1 to B3.
+- The error rate among acted windows shows how reliable the agent is *when it does act*. It can fall simply because the agent acts less, so it is read together with the hold-back rate.
+- Stress windows held back shows how many real stress windows the agent left without a suggestion. A method that lowers wrong-confident decisions only by holding back most stress windows is not useful, and this number makes that visible.
+- For B1 to B3 the hold-back rate and stress windows held back are 0 by definition.
 
 ### 6.5 Cost table
 
@@ -246,13 +262,12 @@ The pitch commits to a cost table for wrong decisions. Each outcome (confident f
 
 ### 7.1 Dataset limitations
 
-- **Small sample:** only 15 people. Results can change a lot depending on who is in the test set.
-- **Lab-induced stress:** stress was created by a lab protocol (a public speaking and arithmetic task), not by real exam or deadline pressure.
-- **Not Ghanaian:** the participants were recorded in a European lab. We do **not** claim the data represents University of Ghana students.
-- **Narrow demographics:** participants are mostly young adults, with limited variety in age, background and skin tone, which can affect optical sensors such as BVP.
+- **Small sample:** only 15 people (3 female, per Schmidt et al. 2018). Results can change a lot depending on who is in the test set.
+- **Lab-induced stress:** stress was induced in a laboratory using the authors' version of the Trier Social Stress Test (Schmidt et al. 2018, Section 3.3), not by real exam or deadline pressure.
+- **Not Ghanaian:** we do **not** claim the data represents University of Ghana students.
+- **Scripted protocol:** each condition lasts only a few minutes, which is unlike everyday life. The order of conditions was varied between participants to avoid order effects (Schmidt et al. 2018, Section 3.3). The order for each person is recorded in that person's `S<N>_quest.csv`.
 - **Made-up context:** the context inputs (for example, exam week, free minutes) are simulated. Results show whether the method works on WESAD. They do **not** show that suggestions help real students.
 - **Movement and sensor noise:** wrist signals are sensitive to motion. Some windows will be invalid and excluded.
-- **Short, scripted conditions:** the conditions are a few minutes each in a fixed order, which is unlike everyday life.
 
 ### 7.2 Ethical considerations
 
@@ -268,24 +283,52 @@ The pitch commits to a cost table for wrong decisions. Each outcome (confident f
 - All code, the feature list, the LOSO loop and the candidate window lengths and thresholds are in this repository.
 - Dependencies are pinned in `requirements.txt`.
 - Random seeds are fixed in one place and recorded in the results files.
-- The raw data is not in the repository. The download source, date and folder layout are documented (section 1).
+- The raw data is not in the repository. The download source and date are recorded in `docs/datasheet.md`, and the folder layout is documented in section 1 and `data/README.md`.
 - Per-fold results (predictions, probabilities, chosen window length and tau) are saved in `results/`, so every number in the report can be traced back.
 - The scripts run end to end from raw files to the final comparison table.
 
 ---
 
-## 8. Deliverables Checklist (Issue #6)
+## 8. Test Set, Runtime and Failure Analysis Plan
 
-| # | Deliverable | Section |
-|---|---|---|
-| 1 | Dataset acquisition and preparation procedure | 1 |
-| 2 | Selected participants, sensors and labels | 2 |
-| 3 | Preprocessing and feature-extraction plan | 3 |
-| 4 | LOSO procedure and leakage prevention | 4 |
-| 5 | Baseline vs. confidence-aware comparison table | 5 |
-| 6 | Metric definitions and calculations | 6 |
-| 7 | Limitations, ethics and reproducibility | 7 |
+### 8.1 Number of test cases (n)
+
+A test case is one valid test window from a held-out person. We report **n per fold** and **n in total** (summed over the 15 folds), together with the number of windows excluded as invalid. The counts are filled in from the data once preprocessing has run.
+
+### 8.2 Frozen test-case list
+
+Before any model is trained or any metric is computed, we generate a list of every test case (subject ID, window start time, window length, true label) and save it as `results/frozen_test_cases.csv`. We generate one list per candidate window length, and record a SHA-256 checksum of each list in the report. After freezing, no windows are added or removed, and every model (B1, B2, B3, P, R) is scored on exactly the same list. Windows excluded as invalid are listed separately with the reason.
+
+### 8.3 Ablation
+
+B3 is the ablation. It uses the same features, the same scaler and the same model as P, with hold-back switched off. Any difference between B3 and P is therefore due to the hold-back rule alone. R is an additional control (see section 5).
+
+### 8.4 Runtime
+
+We report, with the hardware used stated:
+
+- total wall-clock time for the full 15-fold run (including the inner loops),
+- time per fold,
+- time from a finished window of features to a decision (per-window latency).
+
+### 8.5 Failure analysis plan
+
+We will write up **at least five failure analyses**. To avoid cherry-picking, the cases are chosen by rules fixed in advance:
+
+1. The highest-confidence confident miss (stress predicted as not stress).
+2. The highest-confidence confident false alarm (not stress predicted as stress).
+3. The held-out person with the lowest F1.
+4. A stress window that P held back, with its confidence value.
+5. A window with high movement (ACC), to check whether motion caused the error.
+
+Each analysis gives the subject ID, the window time and condition, the predicted probability, the key feature values, the true and predicted label, the likely cause, and a proposed fix. If fewer than five confident errors exist, the remaining cases are taken from the next most confident errors.
+
+---
 
 ## References
 
 Schmidt, P., Reiss, A., Duerichen, R., Marberger, C., and Van Laerhoven, K. (2018). Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection. *Proceedings of the 20th ACM International Conference on Multimodal Interaction (ICMI)*.
+
+Schmidt, P. and Reiss, A. (2018). WESAD (Wearable Stress and Affect Detection) [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C57K5T
+
+WESAD readme file, included in the dataset download (sensor specifications, label encoding, file structure).
