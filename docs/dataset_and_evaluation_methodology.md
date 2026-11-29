@@ -88,7 +88,7 @@ This gives a binary task: **stress (label 2) versus not stress (labels 1, 3, 4)*
 
 - Each recording is cut into **fixed-length windows** with 50% overlap.
 - Candidate window lengths: **30 s, 60 s and 120 s**.
-- The final window length is **chosen using training participants only** (see 4.3).
+- The final window length is **chosen using training participants only** (see 4.3). The length chosen in a fold is used for every model in that fold, so all models are scored on the same windows.
 - A window receives a label only if **at least 90% of its samples share one retained label**. Windows that straddle a condition change, or that contain dropped labels, are discarded.
 - Label timestamps (700 Hz) are matched to wrist timestamps by elapsed time from recording start.
 
@@ -297,7 +297,7 @@ A test case is one valid test window from a held-out person. We report **n per f
 
 ### 8.2 Frozen test-case list
 
-Before any model is trained or any metric is computed, we generate a list of every test case (subject ID, window start time, window length, true label) and save it as `results/frozen_test_cases.csv`. We generate one list per candidate window length, and record a SHA-256 checksum of each list in the report. After freezing, no windows are added or removed, and every model (B1, B2, B3, P, R) is scored on exactly the same list. Windows excluded as invalid are listed separately with the reason.
+Before any model is trained or any metric is computed, we generate a list of every test case (subject ID, window start time, window length, true label) and save it as `evaluation/frozen_test_cases.csv`. We generate one list per candidate window length, and record a SHA-256 checksum of each list in the report. After freezing, no windows are added or removed, and every model (B1, B2, B3, P, R) is scored on exactly the same list. Windows excluded as invalid are listed separately with the reason.
 
 ### 8.3 Ablation
 
