@@ -262,13 +262,12 @@ The pitch commits to a cost table for wrong decisions. Each outcome (confident f
 
 ### 7.1 Dataset limitations
 
-- **Small sample:** only 15 people (3 female, per Schmidt et al. 2018). Results can change a lot depending on who is in the test set.
+- **Small sample:** only 15 people (12 male and 3 female, mean age 27.5 ± 2.4 years, per Schmidt et al. 2018), so results may not carry over to other ages or groups. Results can change a lot depending on who is in the test set.
 - **Lab-induced stress:** stress was induced in a laboratory using the authors' version of the Trier Social Stress Test (Schmidt et al. 2018, Section 3.3), not by real exam or deadline pressure.
 - **Not Ghanaian:** we do **not** claim the data represents University of Ghana students.
-- **Scripted protocol:** each condition lasts only a few minutes, which is unlike everyday life. The order of conditions was varied between participants to avoid order effects (Schmidt et al. 2018, Section 3.3). The order for each person is recorded in that person's `S<N>_quest.csv`.
+- **Scripted protocol:** the stress task lasted about ten minutes (a public speech and a mental arithmetic task), which is unlike everyday life. The amusement and stress conditions were interchanged between participants to avoid order effects (Schmidt et al. 2018, Section 3.3). The order for each person is recorded in that person's S<N>_quest.csv.
 - **Made-up context:** the context inputs (for example, exam week, free minutes) are simulated. Results show whether the method works on WESAD. They do **not** show that suggestions help real students.
-- **Movement and sensor noise:** wrist signals are sensitive to motion. Some windows will be invalid and excluded.
-
+- **Movement and sensor noise:** wrist signals are sensitive to motion. Some windows will be invalid and excluded. In addition, about half of the participants stood and half sat during the baseline, amusement and stress conditions (Schmidt et al. 2018, Section 3.3), so movement features may differ between conditions for reasons other than stress.
 ### 7.2 Ethical considerations
 
 - **No private student data** is collected, stored or used. WESAD is a published research dataset and all context data is simulated and labelled as such.
