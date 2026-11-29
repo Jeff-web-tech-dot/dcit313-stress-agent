@@ -169,7 +169,7 @@ Further rules:
 
 1. Within the 14 training people, run an inner leave-one-subject-out loop to get out-of-fold probabilities for every training window.
 2. For each candidate threshold from 0.50 to 0.95 in steps of 0.05, compute the hold-back rate and the expected cost (using the cost table in 6.5) on those inner-loop predictions.
-3. Keep only the candidates whose hold-back rate is at or below the hold-back cap (proposed: 40% of windows).
+3. Keep only the candidates whose hold-back rate is at or below the hold-back cap (40% of windows).
 4. Choose the candidate with the **lowest expected cost**. If two candidates tie, choose the one with the lower hold-back rate.
 5. Apply that threshold to the held-out person. No information from the held-out person is used in steps 1 to 4.
 
@@ -248,7 +248,16 @@ stress windows held back       = number of windows with true label stress where 
 
 ### 6.5 Cost table
 
-The pitch commits to a cost table for wrong decisions. Each outcome (confident false alarm, confident miss, hold-back, correct action) gets a cost, and expected cost per window is reported. The cost values are agreed by the team and stated explicitly in the report, since they are a design judgement and not a measured quantity.
+Each outcome gets a cost, and the expected cost per window is reported. The values below are a team design judgement, agreed before any experiment is run. They are not measured facts. Results are reported under both settings, and the threshold tau is chosen separately for each, so P has two versions (P-A and P-B).
+
+| Outcome | Setting A (balanced) | Setting B (cautious) |
+|---|---|---|
+| Correct action (right suggestion, or rightly no action) | 0 | 0 |
+| Hold back | 1 | 1 |
+| Confident false alarm | 2 | 4 |
+| Confident miss | 3 | 6 |
+
+The hold-back cap is 40% of windows. These values are fixed now and are not changed after test results are seen.
 
 ### 6.6 Aggregation
 
