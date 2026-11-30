@@ -198,8 +198,10 @@ The pitch states that **the only thing we change is holding back on or off**. So
 | B1 Majority class | | | | 0 | 0 |
 | B2 One-sensor rule | | | | 0 | 0 |
 | B3 Logistic regression, always act (ablation) | | | | 0 | 0 |
-| P Logistic regression + hold back | | | | | |
-| R Random hold-back control | | | | | |
+| P-A Logistic regression + hold back (Setting A, balanced) | | | | | |
+| P-B Logistic regression + hold back (Setting B, cautious) | | | | | |
+| R-A Random hold-back control (matched to P-A) | | | | | |
+| R-B Random hold-back control (matched to P-B) | | | | | |
 
 **Hypothesis (not a result):** P should show a lower wrong-confident rate than B3, at the price of a higher hold-back rate. P should also beat R at the same hold-back rate. If it does not, the confidence score is not adding information.
 
