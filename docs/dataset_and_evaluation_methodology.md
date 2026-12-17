@@ -88,7 +88,7 @@ This gives a binary task: **stress (label 2) versus not stress (labels 1, 3, 4)*
 
 - Each recording is cut into **fixed-length windows** with 50% overlap.
 - Candidate window lengths: **30 s, 60 s and 120 s**.
-- The final window length is **chosen using training participants only** (see 4.3).
+- The final window length is **chosen using training participants only** (see 4.3). The length chosen in a fold is used for every model in that fold, so all models are scored on the same windows.
 - A window receives a label only if **at least 90% of its samples share one retained label**. Windows that straddle a condition change, or that contain dropped labels, are discarded.
 - Label timestamps (700 Hz) are matched to wrist timestamps by elapsed time from recording start.
 
@@ -169,7 +169,7 @@ Further rules:
 
 1. Within the 14 training people, run an inner leave-one-subject-out loop to get out-of-fold probabilities for every training window.
 2. For each candidate threshold from 0.50 to 0.95 in steps of 0.05, compute the hold-back rate and the expected cost (using the cost table in 6.5) on those inner-loop predictions.
-3. Keep only the candidates whose hold-back rate is at or below the hold-back cap (proposed: 40% of windows).
+3. Keep only the candidates whose hold-back rate is at or below the hold-back cap (40% of windows).
 4. Choose the candidate with the **lowest expected cost**. If two candidates tie, choose the one with the lower hold-back rate.
 5. Apply that threshold to the held-out person. No information from the held-out person is used in steps 1 to 4.
 
@@ -198,8 +198,10 @@ The pitch states that **the only thing we change is holding back on or off**. So
 | B1 Majority class | | | | 0 | 0 |
 | B2 One-sensor rule | | | | 0 | 0 |
 | B3 Logistic regression, always act (ablation) | | | | 0 | 0 |
-| P Logistic regression + hold back | | | | | |
-| R Random hold-back control | | | | | |
+| P-A Logistic regression + hold back (Setting A, balanced) | | | | | |
+| P-B Logistic regression + hold back (Setting B, cautious) | | | | | |
+| R-A Random hold-back control (matched to P-A) | | | | | |
+| R-B Random hold-back control (matched to P-B) | | | | | |
 
 **Hypothesis (not a result):** P should show a lower wrong-confident rate than B3, at the price of a higher hold-back rate. P should also beat R at the same hold-back rate. If it does not, the confidence score is not adding information.
 
@@ -248,7 +250,16 @@ stress windows held back       = number of windows with true label stress where 
 
 ### 6.5 Cost table
 
-The pitch commits to a cost table for wrong decisions. Each outcome (confident false alarm, confident miss, hold-back, correct action) gets a cost, and expected cost per window is reported. The cost values are agreed by the team and stated explicitly in the report, since they are a design judgement and not a measured quantity.
+Each outcome gets a cost, and the expected cost per window is reported. The values below are a team design judgement, agreed before any experiment is run. They are not measured facts. Results are reported under both settings, and the threshold tau is chosen separately for each, so P has two versions (P-A and P-B).
+
+| Outcome | Setting A (balanced) | Setting B (cautious) |
+|---|---|---|
+| Correct action (right suggestion, or rightly no action) | 0 | 0 |
+| Hold back | 1 | 1 |
+| Confident false alarm | 2 | 4 |
+| Confident miss | 3 | 6 |
+
+The hold-back cap is 40% of windows. These values are fixed now and are not changed after test results are seen.
 
 ### 6.6 Aggregation
 
@@ -262,13 +273,12 @@ The pitch commits to a cost table for wrong decisions. Each outcome (confident f
 
 ### 7.1 Dataset limitations
 
-- **Small sample:** only 15 people (3 female, per Schmidt et al. 2018). Results can change a lot depending on who is in the test set.
+- **Small sample:** only 15 people (12 male and 3 female, mean age 27.5 ± 2.4 years, per Schmidt et al. 2018), so results may not carry over to other ages or groups. Results can change a lot depending on who is in the test set.
 - **Lab-induced stress:** stress was induced in a laboratory using the authors' version of the Trier Social Stress Test (Schmidt et al. 2018, Section 3.3), not by real exam or deadline pressure.
 - **Not Ghanaian:** we do **not** claim the data represents University of Ghana students.
-- **Scripted protocol:** each condition lasts only a few minutes, which is unlike everyday life. The order of conditions was varied between participants to avoid order effects (Schmidt et al. 2018, Section 3.3). The order for each person is recorded in that person's `S<N>_quest.csv`.
+- **Scripted protocol:** the stress task lasted about ten minutes (a public speech and a mental arithmetic task), which is unlike everyday life. The amusement and stress conditions were interchanged between participants to avoid order effects (Schmidt et al. 2018, Section 3.3). The order for each person is recorded in that person's S<N>_quest.csv.
 - **Made-up context:** the context inputs (for example, exam week, free minutes) are simulated. Results show whether the method works on WESAD. They do **not** show that suggestions help real students.
-- **Movement and sensor noise:** wrist signals are sensitive to motion. Some windows will be invalid and excluded.
-
+- **Movement and sensor noise:** wrist signals are sensitive to motion. Some windows will be invalid and excluded. In addition, about half of the participants stood and half sat during the baseline, amusement and stress conditions (Schmidt et al. 2018, Section 3.3), so movement features may differ between conditions for reasons other than stress.
 ### 7.2 Ethical considerations
 
 - **No private student data** is collected, stored or used. WESAD is a published research dataset and all context data is simulated and labelled as such.
@@ -297,7 +307,7 @@ A test case is one valid test window from a held-out person. We report **n per f
 
 ### 8.2 Frozen test-case list
 
-Before any model is trained or any metric is computed, we generate a list of every test case (subject ID, window start time, window length, true label) and save it as `results/frozen_test_cases.csv`. We generate one list per candidate window length, and record a SHA-256 checksum of each list in the report. After freezing, no windows are added or removed, and every model (B1, B2, B3, P, R) is scored on exactly the same list. Windows excluded as invalid are listed separately with the reason.
+Before any model is trained or any metric is computed, we generate a list of every test case (subject ID, window start time, window length, true label) and save it as `evaluation/frozen_test_cases.csv`. We generate one list per candidate window length, and record a SHA-256 checksum of each list in the report. After freezing, no windows are added or removed, and every model (B1, B2, B3, P, R) is scored on exactly the same list. Windows excluded as invalid are listed separately with the reason.
 
 ### 8.3 Ablation
 
