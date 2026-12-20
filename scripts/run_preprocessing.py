@@ -11,6 +11,7 @@ sys.path.insert(0, str(ROOT / "src"))  # make stress_agent importable
 
 from stress_agent.data_loading import SUBJECT_IDS, load_subject  # noqa: E402  people and loader
 from stress_agent.features import WINDOW_LENGTHS, make_windows  # noqa: E402  windowing
+from make_counts import write_counts  # noqa: E402  writes docs/window_counts.md
 
 
 def main():
@@ -34,24 +35,11 @@ def main():
 
     out_dir = ROOT / "data" / "processed"  # inside data/, so Git ignores it
     out_dir.mkdir(parents=True, exist_ok=True)  # create it if needed
-    lines = ["# Window counts per person", "",  # start of the report
-             "Invalid rule and windowing are defined in `src/stress_agent/features.py`."]
-    for n in WINDOW_LENGTHS:  # one table per window length
+    for n in WINDOW_LENGTHS:  # one pair of tables per window length
         pd.DataFrame(valid[n]).to_csv(out_dir / f"features_{n}s.csv", index=False)  # features table
         pd.DataFrame(invalid[n], columns=["subject", "start_s", "length_s", "wesad_label", "label", "reason"]
                      ).to_csv(out_dir / f"invalid_{n}s.csv", index=False)  # rejected windows with reasons
-        lines += ["", f"## {n} s windows", "",  # heading
-                  "| Subject | Stress | Not stress | Invalid |", "|---|---|---|---|"]  # table header
-        totals = [0, 0, 0]  # running sums
-        for subject in SUBJECT_IDS:  # one row per person
-            stress = sum(r["subject"] == subject and r["label"] == 1 for r in valid[n])  # count stress
-            calm = sum(r["subject"] == subject and r["label"] == 0 for r in valid[n])  # count not stress
-            bad = sum(r["subject"] == subject for r in invalid[n])  # count invalid
-            lines.append(f"| S{subject} | {stress} | {calm} | {bad} |")  # write the row
-            totals = [totals[0] + stress, totals[1] + calm, totals[2] + bad]  # add to sums
-        lines.append(f"| **Total** | {totals[0]} | {totals[1]} | {totals[2]} |")  # final row
-    (ROOT / "docs").mkdir(exist_ok=True)  # make sure docs/ exists
-    (ROOT / "docs" / "window_counts.md").write_text("\n".join(lines) + "\n", encoding="utf-8")  # save report
+    write_counts(out_dir, ROOT / "docs" / "window_counts.md")  # counts report from the saved tables
     print(f"Done. Tables in {out_dir}; counts in docs/window_counts.md")  # finished
 
 
