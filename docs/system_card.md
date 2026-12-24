@@ -28,7 +28,7 @@
 
 ## Data and licence
 
-WESAD (Schmidt et al., 2018), 15 usable people (S2 to S17 except S12). Downloaded **TODO: use the Created date of WESAD.zip, same as the datasheet**. The page names no formal licence but allows non-commercial use with credit. This is a non-commercial course project and the authors are cited. The dataset and `.pkl` files are not on GitHub. Counts and invalid windows: `docs/datasheet.md`.
+WESAD (Schmidt et al., 2018), 15 usable people (S2 to S17 except S12). Downloaded November 2026. The page names no formal licence but allows non-commercial use with credit. This is a non-commercial course project and the authors are cited. The dataset and `.pkl` files are not on GitHub. Counts and invalid windows: `docs/datasheet.md`.
 
 ## Evaluation design
 

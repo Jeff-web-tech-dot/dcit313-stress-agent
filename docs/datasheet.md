@@ -6,13 +6,14 @@ Milestone 3 (baselines and test set). Counts come from `docs/window_counts.md`, 
 
 - **Dataset:** WESAD, Wearable Stress and Affect Detection.
 - **Citation:** Schmidt, P., Reiss, A., Dürichen, R., Marberger, C., & Van Laerhoven, K. (2018). Introducing WESAD, a multimodal dataset for wearable stress and affect detection. *Proceedings of the 20th ACM International Conference on Multimodal Interaction (ICMI '18)*, 400-408. https://doi.org/10.1145/3242969.3242985
-- **Downloaded:** **TODO: use the Created date of WESAD.zip, same as the system card**, from the dataset's own page.
+- **Downloaded:** November 2026, from the dataset's own page.
 - **Terms:** The page names no formal licence but allows non-commercial use with credit to the owners. This is a non-commercial course project and the authors are credited above.
 - **Storage rule:** The dataset and any `.pkl` files are never committed to GitHub. Processed tables are written to `data/processed/`, which Git ignores.
 
 ## 2. Participants used
 
 - **15 usable participants:** S2 to S17, excluding S12.
+- **Who they are:** 12 male and 3 female, mean age 27.5.
 - **Excluded:** S1 and S12 were discarded by the dataset authors for sensor malfunction.
 - **Human subjects:** None are recruited by our team. No private University of Ghana student data is used.
 
@@ -107,7 +108,7 @@ A window with a usable label is invalid if any of these hold (decided 2026-12-17
 - **Flat line:** the BVP or EDA signal never changes.
 - **Missing values:** any missing or non-finite value in BVP, EDA, TEMP or ACC.
 
-Why: movement and weak pulse signals make features unreliable. Per the decision log, the rule rejected 5.5% to 6.3% of stress windows and under 1% of not-stress windows. Rejected windows are kept in `data/processed/invalid_<length>s.csv` with the reason, not silently deleted.
+Why: movement and weak pulse signals make features unreliable. Per the decision log, the rule rejected 5.5% to 6.3% of stress windows and under 1% of not-stress windows. Only the movement and pulse-peak rules ever fired on WESAD. Rejected windows are not silently deleted: the `invalid_<length>s.csv` files are kept locally (they are not on GitHub) and are listed with their reasons in `evaluation/excluded_windows.csv` once Ibrahim's pull request is merged.
 
 Invalid windows are very uneven across people. S11 has 20 invalid windows and S8 has 15 at 30 s, while most people have 0 to 3.
 
