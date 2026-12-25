@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-12-25T21:21:12.612406+00:00",
+  "git_commit": "605dd75193809322b0ba5c6a01555d14b9555552",
+  "command": "python scripts/run_baselines.py",
+  "seeds": {
+    "numpy": 42,
+    "sklearn": 42
+  },
+  "platform": "Windows-11-10.0.26100-SP0",
+  "python_version": "3.13.14",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scikit_learn": "1.10.0",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "pytest": "9.2.0"
+  }
+}
