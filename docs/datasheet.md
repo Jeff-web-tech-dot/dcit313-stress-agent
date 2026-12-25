@@ -14,5 +14,5 @@
 
 
 
-Invalid windows: the rejection rule removes stress windows more often than not-stress windows (stress 6.2%, 5.5% and 6.3% at 30, 60 and 120 s; not stress 0.4%, 0.4% and 0.8%), which is between 8 and 15 times as often depending on window length. S8 and S11 account for most rejections (35 of 49 at 30 s). Results therefore cover windows with a usable signal, and they under-represent stress with heavy wrist movement.
+Invalid windows: the rejection rule removes stress windows more often than not-stress windows (stress 6.2%, 5.5% and 6.3% at 30, 60 and 120 s; not stress 0.4%, 0.4% and 0.8%), which is between 8 and 15 times as often depending on window length. S8 and S11 account for most rejections (35 of 49 at 30 s). Results therefore cover windows with a usable signal, and they under-represent stress with heavy wrist movement.Rejection reasons: only two reasons occurred on WESAD, too much movement and too few pulse peaks. The flat-line and missing-value rules never fired.
 
