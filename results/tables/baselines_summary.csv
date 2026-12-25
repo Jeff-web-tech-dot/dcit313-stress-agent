@@ -1,0 +1,4 @@
+model,f1_mean,f1_sd,error_mean,error_sd,test_windows,tn,fp,fn,tp,fit_predict_s
+B1 majority class,0.0,0.0,0.2148,0.0289,913,716,0,197,0,0.02
+B2 one-sensor rule,0.5444,0.3541,0.3501,0.3448,913,436,280,33,164,0.05
+B3 logistic regression,0.7289,0.1982,0.1052,0.0794,913,681,35,47,150,0.16
