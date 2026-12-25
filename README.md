@@ -54,3 +54,17 @@ No human participants and no private student data are used.
 
 ## Status
 See `docs/weekly_log.md`.
+
+## Windows Setup and Reproducible Run (UCRT64 / Git Bash)
+
+```bash
+git clone [https://github.com/Jeff-web-tech-dot/dcit313-stress-agent.git](https://github.com/Jeff-web-tech-dot/dcit313-stress-agent.git)
+cd dcit313-stress-agent
+python3 -m venv --without-pip .venv || python -m venv .venv
+source .venv/Scripts/activate
+python -m pip --version || python -m ensurepip --upgrade
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt pytest
+python -m pytest -v
+python scripts/run_baselines.py
+```
