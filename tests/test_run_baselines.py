@@ -1,4 +1,5 @@
 """Tests for the leave-one-subject-out run, using made-up feature tables."""
+import json  # reads the run record
 import sys  # lets us extend the import path
 from pathlib import Path  # file paths
 
@@ -44,6 +45,18 @@ def test_run_scores_every_person_on_the_frozen_list(tmp_path):
     assert f1["B3 logistic regression"] > 0.9  # easy data, so B3 should find stress
     assert (tmp_path / "results" / "tables" / "baselines_summary.csv").exists()  # tables saved
     assert (tmp_path / "results" / "baselines_results.md").exists()  # report saved
+    results = tmp_path / "results"  # where everything was saved
+    assert "seconds" not in per_person.columns  # no timings in the per-person table
+    assert "fit_predict_s" not in summary.columns and "inner_loop_s" not in chosen.columns  # nor in the others
+    record = json.loads((results / "run_record.json").read_text(encoding="utf-8"))  # timings live here
+    assert record["total_runtime_s"] > 0 and len(record["folds"]) == 15  # total and per-fold
+    b2 = per_person[per_person["model"] == "B2 one-sensor rule"]  # B2 rows
+    assert b2["eda_threshold"].notna().all()  # B2 threshold saved in every fold
+    assert per_person[per_person["model"] != "B2 one-sensor rule"]["eda_threshold"].isna().all()  # empty for the others
+    b3 = pd.read_csv(results / "tables" / "b3_predictions.csv")  # B3 per-window answers
+    assert list(b3.columns) == ["subject", "start_s", "length_s", "label", "p_stress", "prediction"]  # the agreed columns
+    assert len(b3) == per_person[per_person["model"] == "B3 logistic regression"]["n_windows"].sum()  # one row per window
+    assert b3["p_stress"].between(0, 1).all() and set(b3["prediction"]) <= {0, 1}  # valid probabilities and answers
 
 
 def test_run_stops_if_frozen_list_changed(tmp_path):

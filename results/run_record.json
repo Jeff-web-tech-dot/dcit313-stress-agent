@@ -1,0 +1,146 @@
+{
+  "note": "Machine-specific. This file is expected to differ when the script is run on another computer.",
+  "total_runtime_s": 20.46,
+  "python": "3.9.13",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "numpy": "2.0.2",
+  "pandas": "2.3.3",
+  "scikit-learn": "1.6.1",
+  "folds": [
+    {
+      "subject": 2,
+      "inner_loop_s": 0.9,
+      "fit_predict_s": {
+        "B1 majority class": 0.002,
+        "B2 one-sensor rule": 0.004,
+        "B3 logistic regression": 0.012
+      }
+    },
+    {
+      "subject": 3,
+      "inner_loop_s": 0.91,
+      "fit_predict_s": {
+        "B1 majority class": 0.005,
+        "B2 one-sensor rule": 0.008,
+        "B3 logistic regression": 0.035
+      }
+    },
+    {
+      "subject": 4,
+      "inner_loop_s": 0.92,
+      "fit_predict_s": {
+        "B1 majority class": 0.003,
+        "B2 one-sensor rule": 0.004,
+        "B3 logistic regression": 0.019
+      }
+    },
+    {
+      "subject": 5,
+      "inner_loop_s": 0.83,
+      "fit_predict_s": {
+        "B1 majority class": 0.003,
+        "B2 one-sensor rule": 0.005,
+        "B3 logistic regression": 0.017
+      }
+    },
+    {
+      "subject": 6,
+      "inner_loop_s": 1.65,
+      "fit_predict_s": {
+        "B1 majority class": 0.007,
+        "B2 one-sensor rule": 0.013,
+        "B3 logistic regression": 0.053
+      }
+    },
+    {
+      "subject": 7,
+      "inner_loop_s": 1.86,
+      "fit_predict_s": {
+        "B1 majority class": 0.005,
+        "B2 one-sensor rule": 0.007,
+        "B3 logistic regression": 0.032
+      }
+    },
+    {
+      "subject": 8,
+      "inner_loop_s": 1.58,
+      "fit_predict_s": {
+        "B1 majority class": 0.002,
+        "B2 one-sensor rule": 0.004,
+        "B3 logistic regression": 0.015
+      }
+    },
+    {
+      "subject": 9,
+      "inner_loop_s": 1.19,
+      "fit_predict_s": {
+        "B1 majority class": 0.003,
+        "B2 one-sensor rule": 0.007,
+        "B3 logistic regression": 0.027
+      }
+    },
+    {
+      "subject": 10,
+      "inner_loop_s": 1.11,
+      "fit_predict_s": {
+        "B1 majority class": 0.003,
+        "B2 one-sensor rule": 0.005,
+        "B3 logistic regression": 0.02
+      }
+    },
+    {
+      "subject": 11,
+      "inner_loop_s": 1.05,
+      "fit_predict_s": {
+        "B1 majority class": 0.003,
+        "B2 one-sensor rule": 0.006,
+        "B3 logistic regression": 0.024
+      }
+    },
+    {
+      "subject": 13,
+      "inner_loop_s": 1.23,
+      "fit_predict_s": {
+        "B1 majority class": 0.002,
+        "B2 one-sensor rule": 0.004,
+        "B3 logistic regression": 0.018
+      }
+    },
+    {
+      "subject": 14,
+      "inner_loop_s": 1.53,
+      "fit_predict_s": {
+        "B1 majority class": 0.002,
+        "B2 one-sensor rule": 0.005,
+        "B3 logistic regression": 0.015
+      }
+    },
+    {
+      "subject": 15,
+      "inner_loop_s": 1.55,
+      "fit_predict_s": {
+        "B1 majority class": 0.004,
+        "B2 one-sensor rule": 0.006,
+        "B3 logistic regression": 0.036
+      }
+    },
+    {
+      "subject": 16,
+      "inner_loop_s": 1.28,
+      "fit_predict_s": {
+        "B1 majority class": 0.006,
+        "B2 one-sensor rule": 0.011,
+        "B3 logistic regression": 0.043
+      }
+    },
+    {
+      "subject": 17,
+      "inner_loop_s": 1.73,
+      "fit_predict_s": {
+        "B1 majority class": 0.004,
+        "B2 one-sensor rule": 0.009,
+        "B3 logistic regression": 0.034
+      }
+    }
+  ]
+}
