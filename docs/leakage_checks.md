@@ -1,28 +1,140 @@
-# Leakage checks
+# Leakage Checks and Evaluation Integrity
 
-Leakage means information from the held-out person reaching the training, a threshold or a choice of setting. The rule from section 4.3 of `dataset_and_evaluation_methodology.md` is: anything learned from data is learned from the 14 training people only. This page lists every place where something is learned, and how we checked it.
+## 1. Purpose
 
-Run the automatic checks with `python -m pytest tests/test_leakage.py tests/test_run_baselines.py tests/test_freeze.py -q`.
+This document describes the safeguards used to prevent data leakage during the development and evaluation of the Confidence-Aware Stress Support Agent.
 
-## Checks
+The evaluation uses the WESAD dataset, containing 15 usable participants (S2–S17, excluding S12).
 
-| # | What could leak | Where it happens | How it is checked |
-|---|---|---|---|
-| 1 | Splitting by window instead of by person | `loso_splits` in `data_loading.py`, used by `run_baselines.py` | Automatic: `test_every_person_is_tested_once_and_never_in_training` (the test person is never in the 14 training people, and each person is tested exactly once) |
-| 2 | Scaler mean and spread (B3) | `LogisticAlwaysAct.fit` in `models.py` | Automatic: `test_scaler_is_fitted_on_training_windows_only` (the scaler equals the training mean, and predicting on very different test windows does not change it) |
-| 3 | EDA threshold (B2) | `EdaThreshold.fit` in `models.py` | Automatic: `test_eda_threshold_is_learned_on_training_windows_only` (the threshold comes from training values and does not change after predicting) |
-| 4 | Model weights (B3) | `fit` is called only with the 14 training people's windows in `run_baselines.py` | Code review, plus checks 2 and 5 |
-| 5 | Window length chosen with the test person's data | `choose_window_length` in `run_baselines.py`, called with the 14 training people only | Automatic: `test_window_length_choice_ignores_the_held_out_person` (destroying S17's features leaves S17's fold decision unchanged, while S2's fold, which trains on S17, changes) |
-| 6 | Test windows changed after seeing results | `evaluation/` and `freeze_test_list.py --check`, run at the start of every `run_baselines.py` run | Automatic: `test_run_stops_if_frozen_list_changed` and `test_freeze_is_stable_and_detects_changes` |
-| 7 | Features using other windows or other people | `window_features` in `features.py` receives only the samples of one window | Code review: no statistic is computed across windows or across people |
-| 8 | Per-person normalisation using the test person's own data | None is used | Code review of `features.py` and `models.py` |
-| 9 | Features and invalid-window rules tuned on results | Fixed in `features.py` | Decision log, 17 Dec 2026 row: the limits were set before any window counts or model results were seen |
-| 10 | Overlapping windows from one person on both sides of a split | Windows overlap by 50% | By construction: all windows of a person are on the same side (check 1) |
+The main objective is to ensure that information from a held-out participant does not influence model training or parameter selection.
 
-Checks 4, 7, 8 and 9 are done by reading the code and documents, not by an automatic test.
+## 2. Subject-Level Data Separation
 
-## Limits of these checks
+The project uses Leave-One-Subject-Out (LOSO) cross-validation.
 
-- B1 to B3 results were first seen on 25 Dec 2026. After that date, any change to the features, the invalid-window rules or the window-length rule must be recorded in `decision_log.md` with the reason, and the frozen list changes only through a new, documented freeze.
-- The window length is chosen using B3's F1. The methodology does not name a model, so this is a team choice recorded in `decision_log.md`.
-- The proposed model P and its confidence threshold (tau) do not exist yet. When they are written, tau must be chosen with the inner loop on the training people only (methodology 4.4), and a matching test must be added here.
+For each evaluation round:
+- One participant is selected as the test subject.
+- The remaining 14 participants form the training set.
+- The test participant is excluded from training.
+- This process is repeated for all 15 participants.
+
+The implementation is provided by `loso_splits()` in `src/stress_agent/data_loading.py`.
+
+The test `test_test_person_never_in_train()` in `tests/test_split.py` checks that the held-out participant never appears in the corresponding training list.
+
+## 3. Feature Processing
+
+Sensor recordings are converted into windows of 30, 60 and 120 seconds.
+
+The windowing implementation is located in `src/stress_agent/features.py`.
+
+The following safeguards apply:
+- Windows use 50% overlap.
+- A window must have at least 90% of its samples belonging to one valid WESAD label.
+- Invalid sensor windows are rejected.
+- Signal-quality thresholds are fixed before evaluation.
+- Feature extraction uses predefined calculations rather than parameters learned from the complete dataset.
+
+Overlapping windows are not randomly divided between training and testing. Subject-level separation prevents windows from the same participant entering both sets in a LOSO round.
+
+## 4. Training-Only Model Fitting
+
+All learned model parameters must be fitted using training data only.
+
+### B1: Majority Class
+
+The majority class is determined from the training labels.
+
+### B2: EDA Threshold
+
+The EDA threshold is selected using training data.
+
+The test `test_b2_threshold_comes_from_training_only()` verifies that predictions on test data do not change the learned threshold.
+
+### B3: Logistic Regression
+
+The model uses a StandardScaler followed by Logistic Regression.
+
+The scaler is fitted on training data only.
+
+The test `test_b3_scaler_is_fitted_on_training_data_only()` checks that:
+- The scaler mean matches the training data mean.
+- Predictions on test data do not change the scaler.
+- Test data is not used to refit the scaler.
+
+### Window length
+
+The window length is chosen inside each fold by `choose_window_length()` in `scripts/run_baselines.py`. It uses only the 14 training people: an inner leave-one-subject-out loop picks the length with the best mean stress F1 of B3, and a tie goes to the shorter window. All three models then use that length.
+
+The test `test_window_length_choice_ignores_the_held_out_person()` in `tests/test_leakage.py` destroys one person's features and checks that this person's fold makes exactly the same choice, while a fold that trains on that person reacts to the change.
+
+## 5. Frozen Evaluation Cases
+
+The project uses frozen evaluation lists generated by:
+
+`scripts/freeze_test_list.py`
+
+The following files are maintained:
+
+- `evaluation/frozen_test_cases.csv`
+- `evaluation/frozen_test_cases_30s.csv`
+- `evaluation/frozen_test_cases_60s.csv`
+- `evaluation/frozen_test_cases_120s.csv`
+
+The frozen lists contain only:
+- Subject ID
+- Window start time
+- Window length
+- True label
+
+Feature values are excluded from the frozen test-case files.
+
+SHA-256 checksums are stored in:
+
+`evaluation/checksums.sha256`
+
+The `--check` option verifies that frozen files have not changed.
+
+The test `test_freeze_is_stable_and_detects_changes()` verifies that modifications to frozen files are detected and that an existing frozen list cannot be silently overwritten.
+
+`scripts/run_baselines.py` runs this check first and stops if any frozen file has changed. The test `test_run_stops_if_frozen_list_changed()` in `tests/test_run_baselines.py` covers this.
+
+## 6. Automated Leakage Tests
+
+| Test file | What it checks |
+|---|---|
+| `tests/test_split.py` | Subject separation and label mapping |
+| `tests/test_models.py` | Training-only threshold selection |
+| `tests/test_models.py` | Training-only feature scaling |
+| `tests/test_freeze.py` | Frozen evaluation integrity |
+| `tests/test_leakage.py` | Every person is tested once and never in training; B3's scaler and B2's threshold come from training only; the window-length choice ignores the held-out person |
+| `tests/test_run_baselines.py` | The run refuses to start if the frozen list changed, and saves its tables, B3's per-window answers and the run record |
+
+These tests use small synthetic datasets where applicable.
+
+## 7. Run Script and Remaining Checks
+
+The baseline execution script is `scripts/run_baselines.py`. It runs the 15 folds on the frozen test list and saves its results in `results/`. The run was repeated by the reviewer on another computer, and the summary, the pooled counts and the chosen window lengths were reproduced.
+
+Some safeguards are checked by reading the code and documents, not by an automatic test:
+- Features are computed from one window's samples only, with no statistic across windows or people.
+- No per-person normalisation is used.
+- The invalid-window limits were fixed before any window counts or model results were seen (decision log, 17 Dec 2026).
+
+B1 to B3 results were first seen on 25 Dec 2026. After that date, any change to the features, the invalid-window rules or the window-length rule must be recorded in `decision_log.md` with the reason.
+
+The proposed model P and its confidence threshold (tau) do not exist yet. When they are written, tau must be chosen with the inner loop on the training people only (methodology 4.4), and a matching test must be added to this document.
+
+## 8. Conclusion
+
+The project has several important protections against data leakage:
+
+1. Subject-level separation through LOSO splitting.
+2. Training-only fitting of model parameters.
+3. The window length chosen inside each fold from the training people only.
+4. Fixed feature-extraction rules.
+5. Frozen evaluation cases.
+6. SHA-256 integrity checks, run at the start of every evaluation.
+7. Automated tests covering the principal safeguards.
+
+The B1 to B3 evaluation has been run through `scripts/run_baselines.py` with these safeguards in place. The proposed model P still needs its own check.
